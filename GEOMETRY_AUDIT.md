@@ -1,4 +1,4 @@
-# Road Geometry Lab Pro 1.1 — Geometry Model Audit
+# Road Geometry Lab Pro 1.1.1 — Geometry Model Audit
 
 **Audit date:** 2026-11-28  
 **Repository:** `Echoism-645/road-geometry-lab`  
@@ -71,21 +71,35 @@ The rider contact (sit) point is modelled as:
 
 `SitY = sqrt(SaddleHeight^2 - Setback^2)`
 
-SaddleHeight is the straight-line distance from BB to the actual sit point; Setback is the horizontal rearward distance from BB to that same point. Do not substitute saddle-nose setback unless the nose is explicitly the selected contact point.
+SaddleHeight is the straight-line BB-to-contact-point distance, and Setback is the signed horizontal rearward distance to **the same fixed point marked on the saddle**. Positive setback is rearward; negative setback is forward. A saddle-nose setback or a height measured along the seat-tube axis is not interchangeable with these measurements. At fixed straight-line height, changing setback changes vertical height. These inputs reconstruct measured coordinates; they do not simulate a single isolated mechanical adjustment.
 
-The frame seat tube runs from the BB along the STA axis to the seat-tube top. The seatpost continues from that top along the same axis. The saddle clamp installation point is placed on the seatpost axis, vertically below the sit point by the user-entered `SitDrop`:
+The frame seat tube and straight seatpost shaft share the STA axis through the BB. The clamp can be offset horizontally from this axis:
 
 `ClampY = SitY - SitDrop`
 
-`ClampX = -ClampY / tan(STA)`
+`AxisAtClampY = ClampY`
 
-`SeatpostExtension = ClampY / sin(STA) - SeatTubeLength`
+`AxisAtClampX = -ClampY / tan(STA)`
 
-`SitToClampX = SitX - ClampX`
+`ClampX = AxisAtClampX - PostSetback`
 
-`SitToClampY = SitY - ClampY = SitDrop`
+`SeatpostAxialExposure = ClampY / sin(STA) - SeatTubeLength`
 
-The solid seatpost segment runs from the seat-tube top to the clamp point. The clamp-to-sit-point connection is shown separately as a thin dashed line representing a simplified clamp / rail / saddle-shell connection. `SitDrop` is a vertical height difference, not a distance measured along the seatpost axis. This simplified connection is not a measured model of a specific seatpost head, saddle rail, or saddle shell.
+`SitToClampX = SitX - ClampX` (positive means the sit point is forward of the clamp)
+
+`SitToClampY = SitDrop`
+
+`SitDrop` is a vertical distance to clamp centre, defaulting to 40 mm. `PostSetback` is a horizontal offset, defaulting to 0 mm, positive rearward and negative forward. These are explicitly defined modelling inputs, to be measured on the actual assembly. Manufacturer offset conventions must be checked before entering a nominal specification.
+
+The shaft runs from the seat-tube top to `AxisAtClamp`, followed by a separate horizontal schematic head offset to the clamp. Axial exposure is the projection to **clamp height**, not the exposed bare shaft length or the seatpost insertion depth. A non-positive result warns of an incompatible schematic assembly; a negative shaft projection is dashed rather than depicted as a normally installed seatpost.
+
+The saddle outline now passes exactly through the contact point. The orthogonal dashed guide from clamp to sit point shows only coordinate differences and is explicitly not a saddle rail or a shell structure. No universal rail-adjustment limit is inferred from the horizontal difference: the actual rail geometry, clamp dimensions and saddle reference point location are unknown.
+
+Changing STA, PostSetback or SitDrop preserves measured rider-contact coordinates and changes the required clamp-to-sit-point offset. It does not imply that the same saddle remains in the same clamping position. The model assumes a straight seat-tube axis through the BB: an effective STA for a curved or offset tube alone cannot reconstruct the actual post axis.
+
+The lowest pedal axle is at `(0, -CrankLength)`. Its distance to the sit point is `hypot(SitX, SitY + CrankLength)`, not simply `SaddleHeight + CrankLength`. The latter is the maximum distance over the crank circle, at a different crank orientation unless the sit point is directly over the BB. Shoes, cleats and ankle position are not modelled.
+
+Matching still aligns grip coordinates relative to the BB without moving either saddle. A warning now identifies different A/B contact points, because a matched grip alone then does not reproduce saddle-to-grip reach and drop.
 
 ## 4. Independent numerical cross-check
 
@@ -104,7 +118,9 @@ The differences are consistent with rounding in the published geometry values. T
 
 A solver identity check was also performed: when A and B contain identical geometry, the fixed-angle solver returns the original stem length and spacer stack for the bar-centre, hood, and drop targets. With the app's default A geometry, the result is 110 mm stem and 20 mm spacer for all three targets.
 
-A clamp-axis invariant check was run for four representative configurations. The BB-to-seat-tube-top vector and seat-tube-top-to-clamp vector remained collinear within a `1.5e-11 mm^2` cross-product tolerance. For the default A values (SaddleHeight 745 mm, Setback 205 mm, SitDrop 40 mm, STA 73.5°, SeatTubeLength 490 mm), the sit point is (−205.000, 716.240) mm and the clamp point is (−200.311, 676.240) mm. The sit-to-clamp offset is (−4.689, 40.000) mm, and modelled exposed seatpost length is 215.284 mm. The vertical separation equals the entered SitDrop, while the clamp remains on the STA axis.
+Reproducible saddle regression checks are in `tests/saddle-geometry.test.cjs`; run with `node --test tests/saddle-geometry.test.cjs` (no external dependencies). They exercise 1,620 supported boundary combinations as well as independent polar-coordinate reconstruction, shaft-axis collinearity, forward/rearward clamp offsets, unchanged contact points when hardware parameters change, legacy project and garage migration, new-project round trips, invalid coordinates, SVG endpoint consistency, negative exposure warnings and cockpit matching.
+
+For default A (SaddleHeight 745 mm, Setback 205 mm, SitDrop 40 mm, STA 73.5°, SeatTubeLength 490 mm, PostSetback 0 mm), the sit point is (−205.000, 716.240) mm, the axis and clamp points are (−200.311, 676.240) mm and axial exposure to clamp height is 215.284 mm. With PostSetback 25 mm the clamp moves to (−225.311, 676.240) mm, while the shaft axis and sit point stay unchanged. The required clamp-to-sit-point X difference becomes +20.311 mm. These numerical results validate the stated coordinate model, not the physical adjustment range of a particular assembly.
 
 ## 5. Findings and changes
 
@@ -112,9 +128,9 @@ A clamp-axis invariant check was run for four representative configurations. The
 - **Trail illustration:** Reviewed the fork-offset construction; no change to the trail equation was needed. The trail illustration remains a schematic and should not be treated as a dimensioned fork-offset drawing.
 - **Seat-tube warning:** Removed a warning that directly compared seat-tube length along the seat-tube axis with BB-to-saddle straight-line distance. Those are different measurement directions, so that comparison was not a valid general warning criterion.
 - **Model documentation:** Clarified the fork-offset convention, the distinction between horizontal and diagonal front centre, and ground trail versus mechanical trail.
-- **Seatpost axis and saddle clamp:** The seatpost now terminates at a distinct clamp installation point on the STA axis, vertically below the actual sit point by the configurable SitDrop. The clamp-to-sit-point connection is a separate dashed schematic; seatpost extension is measured to the clamp point, not to the sit point.
-- **Seatpost extension:** Added a derived exposed-seatpost-length readout and a warning when the simplified model produces a non-positive exposed length. This is a geometry consistency warning, not a manufacturer minimum-insertion check.
-- **PWA cache:** Bumped the cache name so clients can install the audited maintenance patch.
+- **Seatpost axis, head and saddle:** The shaft axis, horizontally offset clamp and measured sit point are distinct. The saddle outline passes through the sit point; dashed coordinate guides are no longer presented as a physical rail. Positive and negative setback inputs have explicit direction labels.
+- **Seatpost exposure:** Labelled as axial projection to clamp height, excluding unknown head shape and insertion depth. The seat-tube length input belongs to the frame workspace and is reported there. Non-positive exposure warns; negative exposure is shown dashed. Drawing bounds include the seat-tube top, including inconsistent low-saddle configurations. Removed the unsupported universal 80 mm clamp-to-contact threshold.
+- **Data compatibility and PWA:** Legacy projects and garage entries default missing sitDrop/postSetback to 40/0 mm without changing their existing contact coordinates. PWA cache updated for 1.1.1.
 
 ## 6. Known limits
 
@@ -131,3 +147,8 @@ A clamp-axis invariant check was run for four representative configurations. The
 - RideDNA, [Front Center](https://ridedna.ai/glossary/front-center)
 - RideDNA, [Mechanical Trail](https://ridedna.ai/glossary/mechanical-trail)
 - MIT OpenCourseWare, [Physics of Cycling — Bicycle Frame Geometry: Trail and Caster](https://ocw.mit.edu/courses/es-010-chemistry-of-sports-spring-2013/359e8791459643970a1c4bdbd563f465_MITES_010S13_lec6.pdf)
+
+Additional measurement references:
+
+- Park Tool, [Road Positioning Chart](https://www.parktool.com/en-us/blog/repair-help/road-positioning-chart), stresses consistent measurement methods and named references. Its along-seat-tube height and saddle-nose setback are different from this app's fixed-contact-point inputs and must not be mixed.
+- Ritchey, [WCS 1-Bolt Seatpost](https://ritcheylogic.com/bike/seatposts/wcs-1-bolt-seatpost), documents a clamp offset as a distinct seatpost property. This app explicitly uses horizontal offset; the physical part's measurement convention must be confirmed.
