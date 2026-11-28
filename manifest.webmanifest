@@ -1,0 +1,16 @@
+{
+  "id": "./",
+  "name": "Road Geometry Lab Pro",
+  "short_name": "Geometry Lab",
+  "description": "公路车几何、座舱匹配与 Bike Fit 接触点计算工具",
+  "lang": "zh-CN",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b1118",
+  "theme_color": "#101821",
+  "icons": [
+    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
