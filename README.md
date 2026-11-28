@@ -48,7 +48,7 @@ https://echoism-645.github.io/road-geometry-lab/
 
 ## 计算边界
 
-- 前中心水平距、后中心水平距与水平轴距按五通为原点计算；前叉偏移按垂直于转向轴的 Fork Offset 定义。
+- 前中心水平距按 FCx = Reach + (Stack − BB Drop) / tan(HA) + ForkOffset × sin(HA) 计算；后中心水平距为 √(CS² − BB Drop²)，水平轴距为前中心水平距与后中心水平距之和。前叉偏移按垂直于转向轴的 Fork Offset 定义。
 - 地面 Trail = (WheelRadius × cos(HA) − ForkOffset) / sin(HA)；Mechanical Trail = WheelRadius × cos(HA) − ForkOffset。
 - 模型假设两轮有效半径相同、轮轴同高、地面水平；若厂商给出的是五通至前轴的直线前中心距离，应与应用中的水平前中心区分。
 - Stack / Reach 以头管上端中心为参考；不同厂商对测量基准的定义可能存在差异。
