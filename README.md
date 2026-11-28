@@ -8,7 +8,7 @@
 
 - A/B 两辆公路车的车架几何参数编辑与叠加对比
 - 车架、座舱、坐垫和匹配四个工作区
-- Reach、Stack、头管角、座管角、后下叉、BB Drop、前叉 Rake、轮胎有效半径等参数
+- Reach、Stack、头管角、座管角、后下叉、BB Drop、前叉 Rake 等参数；车轮统一采用 700C 公路车含胎有效半径约 340 mm
 - 把立、垫圈、弯把、手变和下把握点的接触点计算
 - 自动座舱匹配：按把横中心、手变握点或下把握点搜索把立长度、角度和垫圈组合
 - 前中心、轴距、Trail、机械拖曳距和坐垫至手变距离等指标
@@ -47,6 +47,8 @@ https://echoism-645.github.io/road-geometry-lab/
 - 项目 JSON 格式版本为 2（支持导入旧版）。
 
 ## 计算边界
+
+- 车轮有效半径固定为 340 mm，作为 700C 公路车含胎半径的计算近似，界面无半径滑块或输入框。实际有效半径受外胎影响；旧项目和车库中的半径也统一为 340 mm，报告与导出保留该计算值。
 
 - 前中心水平距按 FCx = Reach + (Stack − BB Drop) / tan(HA) + ForkOffset / sin(HA) 计算；后中心水平距为 √(CS² − BB Drop²)，水平轴距为前中心水平距与后中心水平距之和。前叉偏移按垂直于转向轴的 Fork Offset 定义。
 - 地面 Trail = (WheelRadius × cos(HA) − ForkOffset) / sin(HA)；Mechanical Trail = WheelRadius × cos(HA) − ForkOffset。
