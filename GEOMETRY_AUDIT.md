@@ -73,6 +73,14 @@ The saddle reference point is modelled as:
 
 Here, saddle height is a straight-line distance from BB to the selected saddle reference point, and setback is the horizontal rearward distance to that same point. Do not substitute saddle-nose setback unless the nose is the chosen reference point.
 
+The frame seat tube runs from the BB along the STA axis to the seat-tube top. The seatpost continues from that top along the same axis. The point on the seatpost axis at the saddle-reference-point height is:
+
+`SeatpostAxisX = -SaddleY / tan(STA)`
+
+`SeatpostAxisY = SaddleY`
+
+The visible seatpost segment is drawn from the seat-tube top to this point. The remaining horizontal distance to the selected saddle reference point is drawn separately as a simplified clamp/rail offset. It is not a measured seatpost-head offset or a complete saddle-rail model.
+
 ## 4. Independent numerical cross-check
 
 A published geometry example for a Specialized Tarmac SL9 size 58 lists Reach 402.0 mm, Stack 590.7 mm, HA 73.5 degrees, BB Drop 72 mm, fork offset 44 mm, and a 341 mm front-wheel radius.
@@ -96,6 +104,8 @@ A solver identity check was also performed: when A and B contain identical geome
 - **Trail illustration:** Reviewed the fork-offset construction; no change to the trail equation was needed. The trail illustration remains a schematic and should not be treated as a dimensioned fork-offset drawing.
 - **Seat-tube warning:** Removed a warning that directly compared seat-tube length along the seat-tube axis with BB-to-saddle straight-line distance. Those are different measurement directions, so that comparison was not a valid general warning criterion.
 - **Model documentation:** Clarified the fork-offset convention, the distinction between horizontal and diagonal front centre, and ground trail versus mechanical trail.
+- **Seatpost axis:** The previous drawing connected the seat-tube top directly to the independently positioned saddle reference point, making the seatpost appear to have a different angle from the frame seat tube. The model now extends the seatpost along the STA axis and shows the saddle-reference-point offset separately as a simplified clamp/rail connection.
+- **Seatpost extension:** Added a derived exposed-seatpost-length readout and a warning when the simplified model produces a non-positive exposed length. This is a geometry consistency warning, not a manufacturer minimum-insertion check.
 - **PWA cache:** Bumped the cache name so clients can install the audited maintenance patch.
 
 ## 6. Known limits
