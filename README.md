@@ -19,7 +19,11 @@
 
 ## 在线使用
 
-GitHub Pages 部署完成后访问：
+正式入口：
+
+https://roadgeolab.com/
+
+GitHub Pages 备用入口：
 
 https://echoism-645.github.io/road-geometry-lab/
 
@@ -44,11 +48,15 @@ https://echoism-645.github.io/road-geometry-lab/
 
 ## 计算边界
 
-- 前中心距、轴距与 Trail 使用应用内说明的几何模型，并假设两轮有效半径相同、轮轴同高、地面水平。
+- 前中心水平距、后中心水平距与水平轴距按五通为原点计算；前叉偏移按垂直于转向轴的 Fork Offset 定义。
+- 地面 Trail = (WheelRadius × cos(HA) − ForkOffset) / sin(HA)；Mechanical Trail = WheelRadius × cos(HA) − ForkOffset。
+- 模型假设两轮有效半径相同、轮轴同高、地面水平；若厂商给出的是五通至前轴的直线前中心距离，应与应用中的水平前中心区分。
 - Stack / Reach 以头管上端中心为参考；不同厂商对测量基准的定义可能存在差异。
 - 坐高和后移量应使用同一坐垫参考点；手变与下把握点参数应以实际零件测量为准。
 - 本工具用于几何计算与方案比较，不替代专业人体动态 Bike Fit，也不是机械安全认证。把立、前叉、碗组的兼容性及允许垫高必须遵循厂家规格。
 - 默认 A/B 数据仅为通用示例，并非任何真实车型的官方数据。
+
+- 几何模型审计记录与独立数值核验见 [GEOMETRY_AUDIT.md](./GEOMETRY_AUDIT.md)。
 
 ## 项目结构
 
