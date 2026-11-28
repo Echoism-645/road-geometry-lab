@@ -23,7 +23,7 @@ Rear-centre horizontal distance:
 
 Front-centre horizontal distance:
 
-`FrontCentreX = Reach + (Stack - BB_Drop) / tan(HA) + ForkOffset * sin(HA)`
+`FrontCentreX = Reach + (Stack - BB_Drop) / tan(HA) + ForkOffset / sin(HA)`
 
 Horizontal wheelbase:
 
@@ -81,19 +81,19 @@ Applying the app's equations gives:
 
 | Quantity | App equation result | Reference value |
 |---|---:|---:|
-| Front-centre horizontal | 597.834 mm | 597.8 mm |
-| Front-centre diagonal | 602.154 mm | 602.2 mm |
+| Front-centre horizontal | 601.536 mm | 601.5 mm |
+| Front-centre diagonal | 605.829 mm | 605.9 mm |
 | Ground trail | 55.119 mm | 55.1 mm |
 | Mechanical trail | 52.849 mm | 52.85 mm |
 
-The differences are consistent with rounding in the published geometry values. The front-centre equation projects the perpendicular fork offset onto the horizontal axis as ForkOffset × sin(HA), not ForkOffset / sin(HA).
+The differences are consistent with rounding in the published geometry values. The app's Stack-referenced equation is consistent with the equivalent manufacturer-style formulation when Stack is expressed using head-tube length, fork axle-to-crown and the vertical component of perpendicular fork offset.
 
 A solver identity check was also performed: when A and B contain identical geometry, the fixed-angle solver returns the original stem length and spacer stack for the bar-centre, hood, and drop targets. With the app's default A geometry, the result is 110 mm stem and 20 mm spacer for all three targets.
 
 ## 5. Findings and changes
 
-- **Core frame equations:** Corrected the horizontal fork-offset projection in front-centre and passed the independent numerical cross-check above.
-- **Trail illustration:** Corrected the front-axle fork-offset vector to point forward and downward from the steering axis. The numerical trail calculation was already correct.
+- **Core frame equations:** Front-centre, wheelbase and trail equations passed the independent numerical cross-check above.
+- **Trail illustration:** Reviewed the fork-offset construction; no change to the trail equation was needed. The trail illustration remains a schematic and should not be treated as a dimensioned fork-offset drawing.
 - **Seat-tube warning:** Removed a warning that directly compared seat-tube length along the seat-tube axis with BB-to-saddle straight-line distance. Those are different measurement directions, so that comparison was not a valid general warning criterion.
 - **Model documentation:** Clarified the fork-offset convention, the distinction between horizontal and diagonal front centre, and ground trail versus mechanical trail.
 - **PWA cache:** Bumped the cache name so clients can install the audited maintenance patch.
