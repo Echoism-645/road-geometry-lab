@@ -1,6 +1,6 @@
 # Road Geometry Lab Pro
 
-公路车几何实验室 · PRO 1.0 稳定版
+公路车几何实验室 · PRO 1.1
 
 一个纯前端、无外部依赖的公路车几何与座舱对比工具。可通过 GitHub Pages 访问，也支持安装为 PWA，并在首次成功加载后离线使用。
 
@@ -52,7 +52,7 @@ https://echoism-645.github.io/road-geometry-lab/
 - 地面 Trail = (WheelRadius × cos(HA) − ForkOffset) / sin(HA)；Mechanical Trail = WheelRadius × cos(HA) − ForkOffset。
 - 模型假设两轮有效半径相同、轮轴同高、地面水平；若厂商给出的是五通至前轴的直线前中心距离，应与应用中的水平前中心区分。
 - Stack / Reach 以头管上端中心为参考；不同厂商对测量基准的定义可能存在差异。
-- 坐高和后移量应使用同一坐垫参考点；立管（Seat Tube）与座杆（Seatpost）在图形中保持同轴，坐垫参考点与轴线之间的距离单独示意为夹头 / 导轨偏置；手变与下把握点参数应以实际零件测量为准。
+- 坐高与后移量均以实际着坐点为基准：SitY = √(SaddleHeight² − Setback²)，SitX = −Setback。新增“着坐点到夹头垂直高差”（默认 40 mm），夹头安装点沿 STA 轴线定位：ClampY = SitY − SitDrop，ClampX = −ClampY / tan(STA)。座杆外露长度按夹头点沿座杆轴线的位置估算；夹头到着坐点之间以简化导轨 / 坐垫壳体连接示意。该参数是垂直高差，不是沿座杆轴线的距离；请按实际坐垫与座杆夹头结构测量并调整。旧版项目缺少该字段时会自动补入 40 mm。
 - 本工具用于几何计算与方案比较，不替代专业人体动态 Bike Fit，也不是机械安全认证。把立、前叉、碗组的兼容性及允许垫高必须遵循厂家规格。
 - 默认 A/B 数据仅为通用示例，并非任何真实车型的官方数据。
 

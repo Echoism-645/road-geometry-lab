@@ -1,4 +1,4 @@
-# Road Geometry Lab Pro 1.0 — Geometry Model Audit
+# Road Geometry Lab Pro 1.1 — Geometry Model Audit
 
 **Audit date:** 2026-11-28  
 **Repository:** `Echoism-645/road-geometry-lab`  
@@ -65,21 +65,27 @@ where `StemAngle` is measured relative to a line perpendicular to the steerer ax
 
 Handlebar local points are rotated around the bar centre by the entered bar tilt. Hood and drop points are then formed from the user-entered local offsets. This is a static coordinate model; the accuracy of the contact points depends on measuring those offsets from the actual handlebar and controls.
 
-The saddle reference point is modelled as:
+The rider contact (sit) point is modelled as:
 
-`SaddleX = -Setback`
+`SitX = -Setback`
 
-`SaddleY = sqrt(SaddleHeight^2 - Setback^2)`
+`SitY = sqrt(SaddleHeight^2 - Setback^2)`
 
-Here, saddle height is a straight-line distance from BB to the selected saddle reference point, and setback is the horizontal rearward distance to that same point. Do not substitute saddle-nose setback unless the nose is the chosen reference point.
+SaddleHeight is the straight-line distance from BB to the actual sit point; Setback is the horizontal rearward distance from BB to that same point. Do not substitute saddle-nose setback unless the nose is explicitly the selected contact point.
 
-The frame seat tube runs from the BB along the STA axis to the seat-tube top. The seatpost continues from that top along the same axis. The point on the seatpost axis at the saddle-reference-point height is:
+The frame seat tube runs from the BB along the STA axis to the seat-tube top. The seatpost continues from that top along the same axis. The saddle clamp installation point is placed on the seatpost axis, vertically below the sit point by the user-entered `SitDrop`:
 
-`SeatpostAxisX = -SaddleY / tan(STA)`
+`ClampY = SitY - SitDrop`
 
-`SeatpostAxisY = SaddleY`
+`ClampX = -ClampY / tan(STA)`
 
-The visible seatpost segment is drawn from the seat-tube top to this point. The remaining horizontal distance to the selected saddle reference point is drawn separately as a simplified clamp/rail offset. It is not a measured seatpost-head offset or a complete saddle-rail model.
+`SeatpostExtension = ClampY / sin(STA) - SeatTubeLength`
+
+`SitToClampX = SitX - ClampX`
+
+`SitToClampY = SitY - ClampY = SitDrop`
+
+The solid seatpost segment runs from the seat-tube top to the clamp point. The clamp-to-sit-point connection is shown separately as a thin dashed line representing a simplified clamp / rail / saddle-shell connection. `SitDrop` is a vertical height difference, not a distance measured along the seatpost axis. This simplified connection is not a measured model of a specific seatpost head, saddle rail, or saddle shell.
 
 ## 4. Independent numerical cross-check
 
@@ -98,7 +104,7 @@ The differences are consistent with rounding in the published geometry values. T
 
 A solver identity check was also performed: when A and B contain identical geometry, the fixed-angle solver returns the original stem length and spacer stack for the bar-centre, hood, and drop targets. With the app's default A geometry, the result is 110 mm stem and 20 mm spacer for all three targets.
 
-A seatpost-axis invariant check was run on four representative configurations, including a non-positive exposed-seatpost case. For each case, the cross product between the BB-to-seat-tube-top vector and the seat-tube-top-to-seatpost-top vector was within `1.5e-11 mm^2` of zero, confirming collinearity; the saddle-reference-point connector had zero vertical offset.
+A clamp-axis invariant check was run for four representative configurations. The BB-to-seat-tube-top vector and seat-tube-top-to-clamp vector remained collinear within a `1.5e-11 mm^2` cross-product tolerance. For the default A values (SaddleHeight 745 mm, Setback 205 mm, SitDrop 40 mm, STA 73.5°, SeatTubeLength 490 mm), the sit point is (−205.000, 716.240) mm and the clamp point is (−200.311, 676.240) mm. The sit-to-clamp offset is (−4.689, 40.000) mm, and modelled exposed seatpost length is 215.284 mm. The vertical separation equals the entered SitDrop, while the clamp remains on the STA axis.
 
 ## 5. Findings and changes
 
@@ -106,7 +112,7 @@ A seatpost-axis invariant check was run on four representative configurations, i
 - **Trail illustration:** Reviewed the fork-offset construction; no change to the trail equation was needed. The trail illustration remains a schematic and should not be treated as a dimensioned fork-offset drawing.
 - **Seat-tube warning:** Removed a warning that directly compared seat-tube length along the seat-tube axis with BB-to-saddle straight-line distance. Those are different measurement directions, so that comparison was not a valid general warning criterion.
 - **Model documentation:** Clarified the fork-offset convention, the distinction between horizontal and diagonal front centre, and ground trail versus mechanical trail.
-- **Seatpost axis:** The previous drawing connected the seat-tube top directly to the independently positioned saddle reference point, making the seatpost appear to have a different angle from the frame seat tube. The model now extends the seatpost along the STA axis and shows the saddle-reference-point offset separately as a simplified clamp/rail connection.
+- **Seatpost axis and saddle clamp:** The seatpost now terminates at a distinct clamp installation point on the STA axis, vertically below the actual sit point by the configurable SitDrop. The clamp-to-sit-point connection is a separate dashed schematic; seatpost extension is measured to the clamp point, not to the sit point.
 - **Seatpost extension:** Added a derived exposed-seatpost-length readout and a warning when the simplified model produces a non-positive exposed length. This is a geometry consistency warning, not a manufacturer minimum-insertion check.
 - **PWA cache:** Bumped the cache name so clients can install the audited maintenance patch.
 
