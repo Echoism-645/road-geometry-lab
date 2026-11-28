@@ -98,6 +98,8 @@ The differences are consistent with rounding in the published geometry values. T
 
 A solver identity check was also performed: when A and B contain identical geometry, the fixed-angle solver returns the original stem length and spacer stack for the bar-centre, hood, and drop targets. With the app's default A geometry, the result is 110 mm stem and 20 mm spacer for all three targets.
 
+A seatpost-axis invariant check was run on four representative configurations, including a non-positive exposed-seatpost case. For each case, the cross product between the BB-to-seat-tube-top vector and the seat-tube-top-to-seatpost-top vector was within `1.5e-11 mm^2` of zero, confirming collinearity; the saddle-reference-point connector had zero vertical offset.
+
 ## 5. Findings and changes
 
 - **Core frame equations:** Front-centre, wheelbase and trail equations passed the independent numerical cross-check above.
